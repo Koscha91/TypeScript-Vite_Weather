@@ -3,28 +3,38 @@ $bootstrap-icons-font-dir: 'bootstrap-icons/font/fonts';
 @import 'bootstrap/scss/bootstrap';
 
 .weather-card {
+    min-height: 11rem;
+    transition: transform 0.2s;
 
-    aspect-ratio: 1/0.6;
-
-    .headline{
-         white-space: pre-line; // zeigt \n als Zeilenumbruch
+    .weather-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+        color: $primary;
     }
 
-    .additional-info{
-        font-size: 0.8rem;
+    .value {
+        font-size: 2rem;
+        font-weight: 300;
     }
 
     .btn-delete {
+        position: absolute;
+        top: 0.25rem;
+        right: 0.25rem;
         opacity: 0;
         transition: opacity 0.2s;
-        position: absolute;
-        right: 2px;
-        top: 2px;
+
+        &:focus-visible {
+            opacity: 1;
+        }
     }
 
-    &:hover .btn-delete,
-    .btn-delete:focus-visible {
-        opacity: 1;
+    &:hover {
+        transform: translateY(-2px);
+
+        .btn-delete {
+            opacity: 1;
+        }
     }
 
     // Geräte ohne Hover (Touch): immer sichtbar

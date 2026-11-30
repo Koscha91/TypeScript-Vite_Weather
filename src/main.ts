@@ -1,6 +1,7 @@
 import {LocationStorage} from './location-storage';
 import './style.scss';
 import {
+    describeWeather,
     getGeoLocation,
     getWeatherData,
     type GeoLocation,
@@ -71,8 +72,11 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
         additionalInfoEl.remove();
     }
 
+    const {icon, text} = describeWeather(weatherData.current.weather_code);
+    item.querySelector('.weather-icon')!.classList.add(icon);
+    item.querySelector('.description')!.textContent = text;
     item.querySelector<HTMLElement>('.value')!.textContent =
-        `${weatherData.current.temperature_2m} ${weatherData.current_units.temperature_2m}`;
+        `${Math.round(weatherData.current.temperature_2m)} ${weatherData.current_units.temperature_2m}`;
 
     item.querySelector('.btn-delete')!.addEventListener('click', () => {
         locationStorage.remove(location);
@@ -88,7 +92,7 @@ function updateDeleteListBtn() {
 }
 
 function showSearchError(message: string) {
-    searchErrorEl.querySelector('.card.card-body')!.textContent = message;
+    searchErrorEl.querySelector('.alert')!.textContent = message;
     searchErrorCollapse.show();
 }
 

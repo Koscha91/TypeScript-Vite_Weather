@@ -4,6 +4,7 @@ export type WeatherData = {
     };
     current: {
         temperature_2m: number;
+        weather_code: number;
     };
 };
 
@@ -53,7 +54,7 @@ export async function getWeatherData(place: GeoLocation): Promise<WeatherData> {
         latitude: place.latitude.toString(),
         longitude: place.longitude.toString(),
         models: 'dwd_icon_seamless',
-        current: 'temperature_2m',
+        current: 'temperature_2m,weather_code',
         forecast_days: '1',
     }).toString();
 
@@ -70,4 +71,19 @@ export async function getWeatherData(place: GeoLocation): Promise<WeatherData> {
     }
 
     return {current: result.current, current_units: result.current_units};
+}
+
+// WMO-Wettercodes, siehe https://open-meteo.com/en/docs
+export function describeWeather(code: number): {icon: string; text: string} {
+    if (code === 0) return {icon: 'bi-sun', text: 'Klar'};
+    if (code === 1 || code === 2) return {icon: 'bi-cloud-sun', text: 'Teils bewölkt'};
+    if (code === 3) return {icon: 'bi-clouds', text: 'Bedeckt'};
+    if (code === 45 || code === 48) return {icon: 'bi-cloud-fog', text: 'Nebel'};
+    if (code >= 51 && code <= 57) return {icon: 'bi-cloud-drizzle', text: 'Nieselregen'};
+    if (code >= 61 && code <= 67) return {icon: 'bi-cloud-rain', text: 'Regen'};
+    if (code >= 71 && code <= 77) return {icon: 'bi-cloud-snow', text: 'Schnee'};
+    if (code >= 80 && code <= 82) return {icon: 'bi-cloud-rain-heavy', text: 'Regenschauer'};
+    if (code === 85 || code === 86) return {icon: 'bi-cloud-snow', text: 'Schneeschauer'};
+    if (code >= 95 && code <= 99) return {icon: 'bi-cloud-lightning-rain', text: 'Gewitter'};
+    return {icon: 'bi-question-circle', text: 'Unbekannt'};
 }
