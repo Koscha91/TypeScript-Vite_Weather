@@ -18,6 +18,19 @@ export class LocationStorage {
         this.write2Storage();
     }
 
+    clear() {
+        this.locations = [];
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    has(location: GeoLocation): boolean {
+        return this.locations.some((item) => item.id === location.id);
+    }
+
+    getAll(): readonly GeoLocation[] {
+        return this.locations;
+    }
+
     remove(location: GeoLocation) {
         if (!this.has(location)) {
             return;
@@ -29,13 +42,25 @@ export class LocationStorage {
         this.write2Storage();
     }
 
-    clear() {
-        this.locations = [];
-        localStorage.removeItem(STORAGE_KEY);
-    }
+    reorder(ids: string[]) {
+        const sortedLocations: GeoLocation[] = [];
 
-    getAll(): readonly GeoLocation[] {
-        return this.locations;
+        for (const id of ids) {
+            const location = this.locations.find((item) => {
+                return String(item.id) === id;
+            });
+
+            if (location) {
+                sortedLocations.push(location);
+            }
+        }
+
+        const rest = this.locations.filter(
+            (item) => !sortedLocations.includes(item),
+        );
+        this.locations = [...sortedLocations, ...rest];
+
+        this.write2Storage();
     }
 
     private loadFromStorage() {
@@ -52,18 +77,30 @@ export class LocationStorage {
                 throw new Error('Gespeicherte Daten sind kein Array.');
             }
 
-            this.locations = data as GeoLocation[];
+            this.locations = data.filter(this.isGeoLocation); // anstatt this.locations = data as GeoLocation[];
         } catch (error) {
             console.error('Fehler beim Laden der gespeicherten Orte:', error);
             this.locations = [];
         }
     }
 
-    has(location: GeoLocation): boolean {
-        return this.locations.some((item) => item.id === location.id);
-    }
-
     private write2Storage() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.locations));
+    }
+
+    private isGeoLocation(value: unknown): value is GeoLocation {
+        if (typeof value !== 'object' || value === null) {
+            return false;
+        }
+
+        const item = value as Record<string, unknown>;
+
+        return (
+            typeof item.id === 'number' &&
+            typeof item.name === 'string' &&
+            typeof item.latitude === 'number' &&
+            typeof item.longitude === 'number' &&
+            (item.admin4 === undefined || typeof item.admin4 === 'string')
+        );
     }
 }

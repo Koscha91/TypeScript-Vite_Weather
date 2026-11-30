@@ -1,3 +1,4 @@
+import Sortable from 'sortablejs';
 import {LocationStorage} from './location-storage';
 import './style.scss';
 import {
@@ -26,15 +27,46 @@ const deleteListBtn = document.getElementById(
 ) as HTMLButtonElement;
 const searchErrorCollapse = new Collapse(searchErrorEl, {toggle: false});
 
+// enable sorting by drag and drop
+const sortable = Sortable.create(weathersListEl, {
+    animation: 150,
+    ghostClass: 'weather-card-ghost',
+    filter: '.btn-delete',
+    preventOnFilter: false,
+    delay: 150,
+    delayOnTouchOnly: true,
+
+    onUpdate: function () {
+        locationStorage.reorder(sortable.toArray());
+    },
+});
+
 const locationStorage = new LocationStorage();
 renderLocalStorage();
-updateDeleteListBtn();
 
-function renderLocalStorage() {
-    locationStorage.getAll().forEach(async (location) => {
-        const weatherData = await getWeatherData(location);
-        renderWeatherCard(location, weatherData);
+async function renderLocalStorage() {
+    const locations = [...locationStorage.getAll()];
+    submitEl.disabled = true;
+
+    const results = await Promise.allSettled(
+        locations.map((location) => {
+            return getWeatherData(location);
+        }),
+    );
+
+    // In gespeicherter Reihenfolge rendern
+    results.forEach((result, index) => {
+        const location = locations[index];
+
+        if (result.status === 'fulfilled') {
+            renderWeatherCard(location, result.value);
+        } else {
+            console.error(`${location.name} nicht geladen:`, result.reason);
+        }
     });
+
+    submitEl.disabled = false;
+    updateDeleteListBtn();
 }
 
 async function addWeatherCard(location: string): Promise<void> {
@@ -47,10 +79,12 @@ async function addWeatherCard(location: string): Promise<void> {
 
         const weatherData = await getWeatherData(geoLocation);
         locationStorage.add(geoLocation);
+
         renderWeatherCard(geoLocation, weatherData);
         updateDeleteListBtn();
-
         hideSearchError();
+
+        formEl.querySelector<HTMLInputElement>("[name='location']")!.value = '';
     } catch (error) {
         showSearchError(error instanceof Error ? error.message : String(error));
     }
@@ -60,6 +94,8 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
     const item = document.importNode(weatherCardTmplEl.content, true);
     const cardEl = item.firstElementChild as HTMLElement;
 
+    cardEl.setAttribute('data-id', String(location.id)); // needed for sortable
+
     item.querySelector<HTMLElement>('.headline')!.textContent = location.name;
 
     const additionalInfoEl =
@@ -67,8 +103,7 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
 
     if (location.admin4 && !location.name.includes(location.admin4)) {
         additionalInfoEl.textContent = location.admin4;
-    }
-    else{
+    } else {
         additionalInfoEl.remove();
     }
 
