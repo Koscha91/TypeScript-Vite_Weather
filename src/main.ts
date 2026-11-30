@@ -11,7 +11,7 @@ import {
 import {Collapse} from 'bootstrap';
 
 const formEl = document.getElementById('form-locations') as HTMLFormElement;
-const weathersListEl = document.getElementById('weather-list') as HTMLElement;
+const weatherListEl = document.getElementById('weather-list') as HTMLElement;
 const weatherCardTmplEl = document.getElementById(
     'template-weather-card',
 ) as HTMLTemplateElement;
@@ -19,16 +19,16 @@ const submitEl = document.getElementById('submit-location') as HTMLInputElement;
 const searchErrorEl = document.getElementById(
     'search-error-collapse',
 ) as HTMLElement;
-const deleteListBtnModalOpener = document.getElementById(
+const openClearModalBtn = document.getElementById(
     'deleteListBtnModal',
 ) as HTMLButtonElement;
-const deleteListBtn = document.getElementById(
+const confirmClearBtn = document.getElementById(
     'deleteListBtn',
 ) as HTMLButtonElement;
 const searchErrorCollapse = new Collapse(searchErrorEl, {toggle: false});
 
 // enable sorting by drag and drop
-const sortable = Sortable.create(weathersListEl, {
+const sortable = Sortable.create(weatherListEl, {
     animation: 150,
     ghostClass: 'weather-card-ghost',
     filter: '.btn-delete',
@@ -42,9 +42,9 @@ const sortable = Sortable.create(weathersListEl, {
 });
 
 const locationStorage = new LocationStorage();
-renderLocalStorage();
+loadSavedLocations();
 
-async function renderLocalStorage() {
+async function loadSavedLocations() {
     const locations = [...locationStorage.getAll()];
     submitEl.disabled = true;
 
@@ -66,10 +66,10 @@ async function renderLocalStorage() {
     });
 
     submitEl.disabled = false;
-    updateDeleteListBtn();
+    updateOpenClearModalBtn();
 }
 
-async function addWeatherCard(location: string): Promise<void> {
+async function addLocation(location: string): Promise<void> {
     try {
         const geoLocation = await getGeoLocation(location);
 
@@ -81,7 +81,7 @@ async function addWeatherCard(location: string): Promise<void> {
         locationStorage.add(geoLocation);
 
         renderWeatherCard(geoLocation, weatherData);
-        updateDeleteListBtn();
+        updateOpenClearModalBtn();
         hideSearchError();
 
         formEl.querySelector<HTMLInputElement>("[name='location']")!.value = '';
@@ -116,14 +116,14 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
     item.querySelector('.btn-delete')!.addEventListener('click', () => {
         locationStorage.remove(location);
         cardEl.remove();
-        updateDeleteListBtn();
+        updateOpenClearModalBtn();
     });
 
-    weathersListEl.append(item);
+    weatherListEl.append(item);
 }
 
-function updateDeleteListBtn() {
-    deleteListBtnModalOpener.disabled = locationStorage.getAll().length === 0;
+function updateOpenClearModalBtn() {
+    openClearModalBtn.disabled = locationStorage.getAll().length === 0;
 }
 
 function showSearchError(message: string) {
@@ -135,10 +135,10 @@ function hideSearchError() {
     searchErrorCollapse.hide();
 }
 
-deleteListBtn.addEventListener('click', () => {
+confirmClearBtn.addEventListener('click', () => {
     locationStorage.clear();
-    weathersListEl.replaceChildren();
-    updateDeleteListBtn();
+    weatherListEl.replaceChildren();
+    updateOpenClearModalBtn();
 });
 
 formEl.addEventListener('submit', async (event) => {
@@ -149,7 +149,7 @@ formEl.addEventListener('submit', async (event) => {
     const location = String(formData.get('location')).trim();
 
     try {
-        await addWeatherCard(location);
+        await addLocation(location);
     } finally {
         submitEl.disabled = false;
     }

@@ -15,7 +15,7 @@ export class LocationStorage {
         }
 
         this.locations.push(location);
-        this.write2Storage();
+        this.saveToStorage();
     }
 
     clear() {
@@ -39,7 +39,7 @@ export class LocationStorage {
         this.locations = this.locations.filter(
             (item) => item.id !== location.id,
         );
-        this.write2Storage();
+        this.saveToStorage();
     }
 
     reorder(ids: string[]) {
@@ -60,7 +60,7 @@ export class LocationStorage {
         );
         this.locations = [...sortedLocations, ...rest];
 
-        this.write2Storage();
+        this.saveToStorage();
     }
 
     private loadFromStorage() {
@@ -84,7 +84,7 @@ export class LocationStorage {
         }
     }
 
-    private write2Storage() {
+    private saveToStorage() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.locations));
     }
 
