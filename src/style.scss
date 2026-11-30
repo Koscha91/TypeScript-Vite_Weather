@@ -1,0 +1,28 @@
+$bootstrap-icons-font-dir: 'bootstrap-icons/font/fonts';
+@import 'bootstrap-icons/font/bootstrap-icons';
+@import 'bootstrap/scss/bootstrap';
+
+.weather-card {
+
+    aspect-ratio: 1/0.6;
+
+    .btn-delete {
+        opacity: 0;
+        transition: opacity 0.2s;
+        position: absolute;
+        right: 2px;
+        top: 2px;
+    }
+
+    &:hover .btn-delete,
+    .btn-delete:focus-visible {
+        opacity: 1;
+    }
+
+    // Geräte ohne Hover (Touch): immer sichtbar
+    @media (hover: none) {
+        .btn-delete {
+            opacity: 1;
+        }
+    }
+}
