@@ -59,12 +59,18 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
     const item = document.importNode(weatherCardTmplEl.content, true);
     const cardEl = item.firstElementChild as HTMLElement;
 
-    const headline =
-        !location.admin4 || location.name.includes(location.admin4)
-            ? location.name
-            : `${location.name} <br/> ${location.admin4}`;
+    item.querySelector<HTMLElement>('.headline')!.textContent = location.name;
 
-    item.querySelector<HTMLElement>('.headline')!.innerHTML = headline;
+    const additionalInfoEl =
+        item.querySelector<HTMLElement>('.additional-info')!;
+
+    if (location.admin4 && !location.name.includes(location.admin4)) {
+        additionalInfoEl.textContent = location.admin4;
+    }
+    else{
+        additionalInfoEl.remove();
+    }
+
     item.querySelector<HTMLElement>('.value')!.textContent =
         `${weatherData.current.temperature_2m} ${weatherData.current_units.temperature_2m}`;
 
