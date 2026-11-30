@@ -12,13 +12,13 @@ export type GeoLocation = {
     name: string;
     latitude: number;
     longitude: number;
+    admin4?: string; // Gemeinde
 };
 
 export async function getGeoLocation(location: string): Promise<GeoLocation> {
-
     location = location.trim();
 
-    if(!location){
+    if (!location) {
         throw new Error(`Bitte Wert für Ort übergeben.`);
     }
 

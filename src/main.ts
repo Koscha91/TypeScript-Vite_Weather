@@ -57,9 +57,14 @@ async function addWeatherCard(location: string): Promise<void> {
 
 function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
     const item = document.importNode(weatherCardTmplEl.content, true);
-    const cardEl = item.firstElementChild as HTMLElement;    
+    const cardEl = item.firstElementChild as HTMLElement;
 
-    item.querySelector<HTMLElement>('.headline')!.textContent = location.name;
+    const headline =
+        !location.admin4 || location.name.includes(location.admin4)
+            ? location.name
+            : `${location.name} <br/> ${location.admin4}`;
+
+    item.querySelector<HTMLElement>('.headline')!.innerHTML = headline;
     item.querySelector<HTMLElement>('.value')!.textContent =
         `${weatherData.current.temperature_2m} ${weatherData.current_units.temperature_2m}`;
 
@@ -105,8 +110,9 @@ formEl.addEventListener('submit', async (event) => {
     }
 });
 
-
-const modalClearListEl = document.getElementById('modalClearList') as HTMLElement;
+const modalClearListEl = document.getElementById(
+    'modalClearList',
+) as HTMLElement;
 
 modalClearListEl.addEventListener('hide.bs.modal', () => {
     if (
