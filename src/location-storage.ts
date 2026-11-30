@@ -87,6 +87,4 @@ export class LocationStorage {
     private saveToStorage() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.locations));
     }
-
-    
 }

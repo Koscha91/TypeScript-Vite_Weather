@@ -3,6 +3,7 @@ export type WeatherData = {
         temperature_2m: string;
     };
     current: {
+        time: string;
         temperature_2m: number;
         weather_code: number;
     };
@@ -53,12 +54,15 @@ export async function getGeoLocation(location: string): Promise<GeoLocation> {
         throw new Error(`Wetterdienst nicht erreichbar.`);
     }
 
-    const result = (await response.json()) as {results?: GeoLocation[]};
-
+    const result = (await response.json()) as {results?: unknown[]};
     const place = result.results?.[0];
 
-    if (!place) {
+    if (place === undefined) {
         throw new Error(`Ort „${location}“ wurde nicht gefunden`);
+    }
+
+    if (!isGeoLocation(place)) {
+        throw new Error('Unerwartete Antwort vom Wetterdienst.');
     }
 
     return place;
@@ -72,6 +76,7 @@ export async function getWeatherData(place: GeoLocation): Promise<WeatherData> {
         models: 'dwd_icon_seamless',
         current: 'temperature_2m,weather_code',
         forecast_days: '1',
+        timezone: 'auto'
     }).toString();
 
     const response = await fetch(weatherUrl);

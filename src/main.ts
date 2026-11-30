@@ -113,6 +113,12 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
     item.querySelector<HTMLElement>('.value')!.textContent =
         `${Math.round(weatherData.current.temperature_2m)} ${weatherData.current_units.temperature_2m}`;
 
+    item.querySelector('.time')!.textContent =
+        'Stand: ' +
+        new Date(weatherData.current.time).toLocaleString('de-DE', {
+            timeStyle: 'short',
+        }) + " Uhr";
+
     item.querySelector('.btn-delete')!.addEventListener('click', () => {
         locationStorage.remove(location);
         cardEl.remove();
