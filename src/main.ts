@@ -101,7 +101,7 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
     const additionalInfoEl =
         item.querySelector<HTMLElement>('.additional-info')!;
 
-    if (location.admin4 && !location.name.includes(location.admin4)) {
+    if (location.admin4 && !location.admin4.includes(location.name)) {
         additionalInfoEl.textContent = location.admin4;
     } else {
         additionalInfoEl.remove();
@@ -117,7 +117,8 @@ function renderWeatherCard(location: GeoLocation, weatherData: WeatherData) {
         'Stand: ' +
         new Date(weatherData.current.time).toLocaleString('de-DE', {
             timeStyle: 'short',
-        }) + " Uhr";
+        }) +
+        ' Uhr';
 
     item.querySelector('.btn-delete')!.addEventListener('click', () => {
         locationStorage.remove(location);
